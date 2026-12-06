@@ -14,6 +14,7 @@
    but accepts a normal https page. The loading screen embeds this page and controls it. */
 var vid = new URLSearchParams(location.search).get('v');
 var player = null, ready = false, want = { playing: true, volume: 0.3 }, lastPlay = null, lastVol = null;
+function post0(){ try { parent.postMessage({ vsrelay: 1, ev: 'boot' }, '*'); } catch (e) {} }
 function post(m){ m.vsrelay = 1; try { parent.postMessage(m, '*'); } catch (e) {} }
 function apply(){
   if (!player || !ready) return;
@@ -37,6 +38,7 @@ window.onYouTubeIframeAPIReady = function(){
     events: {
       onReady: function(){ ready = true; post({ ev: 'ready' }); apply(); },
       onStateChange: function(e){
+        post({ ev: 'state', code: e.data });
         if (e.data === 1) post({ ev: 'playing' });
         if (e.data === 0) post({ ev: 'ended' });
       },
@@ -44,7 +46,9 @@ window.onYouTubeIframeAPIReady = function(){
     }
   });
 };
+post0();
 var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+s.onload = function(){ post({ ev: 'api' }); };
 s.onerror = function(){ post({ ev: 'error', code: 'api' }); };
 document.head.appendChild(s);
 </script>
